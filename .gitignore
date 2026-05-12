@@ -1,0 +1,4 @@
+.pixi/
+__pycache__/
+__mojocache__/
+*.egg-info/

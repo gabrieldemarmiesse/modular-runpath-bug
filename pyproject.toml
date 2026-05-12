@@ -1,0 +1,42 @@
+[project]
+name = "modular-runpath-bug"
+version = "0.0.1"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "mojo-compiler==1.0.0b1",
+    "mojo-compiler-mojo-libs==1.0.0b1",
+]
+
+[project.optional-dependencies]
+# A second optional dep set so we can define a second pixi env that
+# shares the same conda solve-group but lives at a different on-disk
+# path (.pixi/envs/extra vs .pixi/envs/default).
+extra = ["numpy"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.dependencies]
+libstdcxx-ng = ">=13"
+
+# Required so pixi accepts the manylinux_2_34 wheels for mojo-compiler.
+[tool.pixi.system-requirements]
+libc = "2.34"
+
+[tool.pixi.pypi-dependencies]
+modular-runpath-bug = { path = ".", editable = true }
+
+[tool.pixi.environments]
+default = { features = [], solve-group = "shared" }
+extra = { features = ["extra"], solve-group = "shared" }
+
+[tool.pixi.activation.env]
+LD_LIBRARY_PATH = "$CONDA_PREFIX/lib:$LD_LIBRARY_PATH"
